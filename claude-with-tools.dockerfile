@@ -3,7 +3,7 @@
 FROM docker/sandbox-templates:claude-code-docker
 
 ARG JAVA_MAJOR=25
-ARG MAVEN_VERSION=3.9.16
+ARG MAVEN_VERSION=3.10.3
 ARG PLAYWRIGHT_BROWSERS="chromium"
 
 USER root

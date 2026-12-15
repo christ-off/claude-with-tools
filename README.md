@@ -135,3 +135,25 @@ or add the host to `claude-with-tools.yaml` (applies to sandboxes created afterw
 | `claude-with-tools.yaml` | Kit descriptor: args, network, credential |
 | `context.md` | Instructions given to Claude (CLAUDE.md) |
 | `files/mavenrc` | Routes Maven through the sandbox proxy |
+
+## Scripts
+
+Helpers in `etc/`. The `sbx_create.sh` and `sbx_run_*.sh` scripts take the sandbox name as their argument, e.g.
+`etc/sbx_run_bash.sh my-project`.
+
+| Script | What it does |
+|---|---|
+| `sbx_auth_gh.sh` | Stores your host `gh` token as the `github` secret |
+| `sbx_create.sh` | Removes the sandbox if it exists, then creates it from this kit |
+| `sbx_run_bash.sh` | Opens a shell in a sandbox |
+| `sbx_run_cloud.sh` | Reattaches using the Anthropic API |
+| `sbx_run_local.sh` | Reattaches using your local LLM |
+
+## Local LLM
+
+Run a claude sandbox pointing to local running LLM 
+
+`--disallowedTools LSP` is suggested by [oMLX](https://omlx.ai): a tool added mid-session forces the
+server to reprocess the whole conversation ([why](https://github.com/jundot/omlx/issues/2333#issuecomment-5061509233)).
+
+```sbx run --name <project> -e ANTHROPIC_BASE_URL='http://host.docker.internal:8000' -e ANTHROPIC_AUTH_TOKEN='6666' -e ANTHROPIC_DEFAULT_OPUS_MODEL='Qwen4-35B-A3B-oQ8e-mtp' -e ANTHROPIC_DEFAULT_SONNET_MODEL='Qwen4-35B-A3B-oQ8e-mtp' -e ANTHROPIC_DEFAULT_HAIKU_MODEL='Qwen4-35B-A3B-oQ8e-mtp' -e API_TIMEOUT_MS=3000000 -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 -- --disallowedTools LSP```
