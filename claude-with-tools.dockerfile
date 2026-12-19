@@ -13,7 +13,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       "openjdk-${JAVA_MAJOR}-jdk-headless" ca-certificates-java \
-      ruby-full build-essential libyaml-dev libffi-dev zlib1g-dev unzip \
+      ruby-full build-essential libyaml-dev libffi-dev zlib1g-dev unzip sqlite3 \
  && JDK="/usr/lib/jvm/java-${JAVA_MAJOR}-openjdk-$(dpkg --print-architecture)" \
  && ln -sfn "$JDK" /usr/lib/jvm/java-current \
  && for t in java javac jar jshell keytool; do update-alternatives --set "$t" "$JDK/bin/$t" || true; done \
@@ -55,6 +55,6 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
 
 # Smoke test + launch
 WORKDIR /home/agent/workspace
-RUN docker --version && java -version && mvn -v && ruby -v && playwright-cli --help >/dev/null
+RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && playwright-cli --help >/dev/null
 ENTRYPOINT ["claude", "--dangerously-skip-permissions"]
 CMD []
