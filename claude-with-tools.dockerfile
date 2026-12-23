@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1.7
-# Claude Code + Java 25, Maven, Ruby, LibreOffice, Playwright CLI (Chromium)
+# Claude Code sandbox image, for:
+#   Java development (JDK 25, Maven, Docker) | scripting and data (Ruby, Python, sqlite3)
+#   web testing (Playwright, Chromium) | office documents (LibreOffice Writer, Calc)
+#   PDFs and images (poppler, pypdf, reportlab, Pillow)
 FROM docker/sandbox-templates:claude-code-docker
 
 ARG JAVA_MAJOR=25
@@ -20,9 +23,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # LibreOffice (headless document conversion: soffice --headless --convert-to pdf ...)
+# + PDF and image tooling (poppler CLI, Python libraries from apt, no pip at runtime)
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      libreoffice-writer fonts-liberation fonts-dejavu-core \
+      libreoffice-writer libreoffice-calc fonts-liberation fonts-dejavu-core \
+      poppler-utils python3-pypdf python3-reportlab python3-pil python3-venv \
  && rm -rf /var/lib/apt/lists/*
 
 # Maven (checksum-verified) + proxy shim
@@ -61,6 +66,6 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
 
 # Smoke test + launch
 WORKDIR /home/agent/workspace
-RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && playwright-cli --help >/dev/null
+RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && test -x /usr/lib/libreoffice/program/scalc && pdftoppm -v && python3 -c 'import pypdf, reportlab, PIL' && playwright-cli --help >/dev/null
 ENTRYPOINT ["claude", "--dangerously-skip-permissions"]
 CMD []
