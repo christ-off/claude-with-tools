@@ -2,7 +2,7 @@
 
 Docker Sandbox (v3 kit) running Claude Code with:
 
-- Java 25, Maven, Ruby/Bundler, sqlite3
+- Java 25, Maven, Ruby/Bundler, sqlite3, LibreOffice Writer (headless)
 - Docker Engine (Testcontainers, `docker build`)
 - Playwright CLI + headless Chromium
 - Context7 MCP server, through the sandbox MCP gateway (registered on the host, see below)
@@ -88,7 +88,7 @@ First run:
 ## Check a new sandbox
 
 ```bash
-sbx exec <project> bash -c 'java -version && mvn -v && ruby -v && sqlite3 --version && docker info --format "{{.ServerVersion}}" && playwright-cli --help >/dev/null && echo OK'
+sbx exec <project> bash -c 'java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && docker info --format "{{.ServerVersion}}" && playwright-cli --help >/dev/null && echo OK'
 
 # credential is proxied: prints sk-ant-oat01-proxy-managed (OAuth) and no warning in Claude Code
 sbx exec <project> bash -c "jq -r '.claudeAiOauth.accessToken' ~/.claude/.credentials.json"

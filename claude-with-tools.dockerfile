@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Claude Code + Java 25, Maven, Ruby, Playwright CLI (Chromium)
+# Claude Code + Java 25, Maven, Ruby, LibreOffice, Playwright CLI (Chromium)
 FROM docker/sandbox-templates:claude-code-docker
 
 ARG JAVA_MAJOR=25
@@ -17,6 +17,12 @@ RUN apt-get update \
  && JDK="/usr/lib/jvm/java-${JAVA_MAJOR}-openjdk-$(dpkg --print-architecture)" \
  && ln -sfn "$JDK" /usr/lib/jvm/java-current \
  && for t in java javac jar jshell keytool; do update-alternatives --set "$t" "$JDK/bin/$t" || true; done \
+ && rm -rf /var/lib/apt/lists/*
+
+# LibreOffice (headless document conversion: soffice --headless --convert-to pdf ...)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libreoffice-writer fonts-liberation fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 # Maven (checksum-verified) + proxy shim
@@ -55,6 +61,6 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
 
 # Smoke test + launch
 WORKDIR /home/agent/workspace
-RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && playwright-cli --help >/dev/null
+RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && playwright-cli --help >/dev/null
 ENTRYPOINT ["claude", "--dangerously-skip-permissions"]
 CMD []
