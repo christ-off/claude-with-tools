@@ -3,6 +3,7 @@
 #   Java development (JDK 25, Maven, Docker) | scripting and data (Ruby, Python, sqlite3)
 #   web testing (Playwright, Chromium) | office documents (LibreOffice Writer, Calc)
 #   PDFs and images (poppler, pypdf, reportlab, Pillow)
+#   Claude Code skills (mattpocock-skills plugin)
 FROM docker/sandbox-templates:claude-code-docker
 
 ARG JAVA_MAJOR=25
@@ -64,8 +65,12 @@ ARG CLAUDE_VERSION=stable
 RUN curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
  && claude --version
 
+# Skills: Matt Pocock's marketplace, baked into the image (runs as agent)
+RUN claude plugin marketplace add https://github.com/mattpocock/skills.git \
+ && claude plugin install mattpocock-skills@mattpocock
+
 # Smoke test + launch
 WORKDIR /home/agent/workspace
-RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && test -x /usr/lib/libreoffice/program/scalc && pdftoppm -v && python3 -c 'import pypdf, reportlab, PIL' && playwright-cli --help >/dev/null
+RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && test -x /usr/lib/libreoffice/program/scalc && pdftoppm -v && python3 -c 'import pypdf, reportlab, PIL' && playwright-cli --help >/dev/null && claude plugin list | grep -q mattpocock-skills
 ENTRYPOINT ["claude", "--dangerously-skip-permissions"]
 CMD []
