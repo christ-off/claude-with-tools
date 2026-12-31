@@ -3,6 +3,7 @@
 #   Java development (JDK 25, Maven, Docker) | scripting and data (Ruby, Python, sqlite3)
 #   web testing (Playwright, Chromium) | office documents (LibreOffice Writer, Calc)
 #   PDFs and images (poppler, pypdf, reportlab, Pillow)
+#   photos and HEIC (exiftool, libheif, ImageMagick)
 #   Claude Code skills (mattpocock-skills plugin)
 FROM docker/sandbox-templates:claude-code-docker
 
@@ -25,10 +26,12 @@ RUN apt-get update \
 
 # LibreOffice (headless document conversion: soffice --headless --convert-to pdf ...)
 # + PDF and image tooling (poppler CLI, Python libraries from apt, no pip at runtime)
+# + photo/HEIC tooling. The libheif plugins are only Recommends, so name them: libde265 decodes, x265 encodes
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libreoffice-writer libreoffice-calc fonts-liberation fonts-dejavu-core \
       poppler-utils python3-pypdf python3-reportlab python3-pil python3-venv \
+      libimage-exiftool-perl libheif-examples libheif-plugin-libde265 libheif-plugin-x265 imagemagick time \
  && rm -rf /var/lib/apt/lists/*
 
 # Maven (checksum-verified) + proxy shim
@@ -72,5 +75,9 @@ RUN claude plugin marketplace add https://github.com/mattpocock/skills.git \
 # Smoke test + launch
 WORKDIR /home/agent/workspace
 RUN docker --version && java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && test -x /usr/lib/libreoffice/program/scalc && pdftoppm -v && python3 -c 'import pypdf, reportlab, PIL' && playwright-cli --help >/dev/null && claude plugin list | grep -q mattpocock-skills
+# HEIC round trip: version checks pass even when a codec plugin is missing
+RUN cd /tmp && exiftool -ver && heif-info --version && heif-enc --version && test -x /usr/bin/time \
+ && convert -size 64x64 gradient: t.png && heif-enc t.png -o t.heic && heif-convert t.heic out.png && convert t.heic out.jpg \
+ && rm -f t.png t.heic out.png out.jpg
 ENTRYPOINT ["claude", "--dangerously-skip-permissions"]
 CMD []

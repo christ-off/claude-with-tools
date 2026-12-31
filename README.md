@@ -7,6 +7,7 @@ Docker Sandbox (v3 kit) running Claude Code, for:
 - **Web testing**: Playwright CLI + headless Chromium
 - **Office documents**: LibreOffice Writer and Calc, headless conversion
 - **PDFs and images**: poppler (`pdftoppm`, `pdftotext`), pypdf, reportlab, Pillow
+- **Photos and HEIC**: exiftool, libheif (`heif-info`, `heif-convert`, `heif-enc`), ImageMagick
 - **Library docs**: Context7 MCP server, through the sandbox MCP gateway (registered on the host, see below)
 
 One kit, reused for every project: each project gets its own sandbox.
@@ -90,7 +91,7 @@ First run:
 ## Check a new sandbox
 
 ```bash
-sbx exec <project> bash -c 'java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && pdftoppm -v && python3 -c "import pypdf, reportlab, PIL" && docker info --format "{{.ServerVersion}}" && playwright-cli --help >/dev/null && echo OK'
+sbx exec <project> bash -c 'java -version && mvn -v && ruby -v && sqlite3 --version && soffice --version && pdftoppm -v && exiftool -ver && heif-enc --version && python3 -c "import pypdf, reportlab, PIL" && docker info --format "{{.ServerVersion}}" && playwright-cli --help >/dev/null && echo OK'
 
 # credential is proxied: prints sk-ant-oat01-proxy-managed (OAuth) and no warning in Claude Code
 sbx exec <project> bash -c "jq -r '.claudeAiOauth.accessToken' ~/.claude/.credentials.json"
